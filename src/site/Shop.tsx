@@ -14,7 +14,7 @@ export function Shop() {
   return (
     <>
       <section className="wall">
-        <div className="wrap"><h1>Six lights, one wall</h1><p>We make a small range and keep making it, so a second one always matches. They are drawn here at their real sizes next to each other. Point at one to see it alone.</p></div>
+        <div className="wrap"><h1>Six lights, one wall</h1><p>We make a small range and keep making it, so a second one always matches. They are drawn here at their real sizes next to each other. <span>Point at one to see it alone.</span></p></div>
         <div className="wall-scene">
           <svg viewBox="0 0 1600 760" aria-hidden="true">
             <defs><radialGradient id="wl"><stop offset="0" stopColor="#ffd48a" stopOpacity=".55" /><stop offset=".45" stopColor="#b97b3a" stopOpacity=".28" /><stop offset="1" stopColor="#6d4a2a" stopOpacity="0" /></radialGradient></defs>

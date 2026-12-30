@@ -80,7 +80,7 @@ function Shell() {
         </div>
       </aside>
       {menu && <button className="scrim" aria-label="Close menu" onClick={() => setMenu(false)} />}
-      <main className="work" key={ws.id + pathname.split('/')[2]} aria-busy={switching}>
+      <main className="work" key={role + ws.id + pathname.split('/')[2]} aria-busy={switching}>
         <div className="work-in">
           <Routes>
             {items.map(([to, , , Page]) => <Route key={to} path={to === 'contacts' || to === 'invoices' ? `${to}/:id?` : to || undefined} index={!to || undefined} element={<Page />} />)}

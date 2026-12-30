@@ -16,6 +16,7 @@ import { Shop } from './site/Shop';
 import { About } from './site/About';
 import { Article, Journal } from './site/Journal';
 
+const CaseStudy = lazy(() => import('./site/CaseStudy').then((m) => ({ default: m.CaseStudy })));
 const Crm = lazy(() => import('./crm/Crm'));
 captureAttribution();
 
@@ -37,6 +38,7 @@ createRoot(document.getElementById('root')!).render(
           <Route path="demo" element={<Demo />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
+        <Route path="case-study" element={<Suspense fallback={<div className="boot" />}><CaseStudy /></Suspense>} />
         <Route path="crm/*" element={<Suspense fallback={<div className="boot crm-boot">Opening Switchboard</div>}><Crm /></Suspense>} />
       </Routes>
     </BrowserRouter>

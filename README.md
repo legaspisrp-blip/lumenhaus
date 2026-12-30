@@ -2,21 +2,21 @@
 
 A sample business that shows a customer website and a CRM working as one system.
 
-- **Lumenhaus** is the customer site: a fictional lighting studio with two services (lighting design, installation) and one product (the Halo Lamp).
-- **Switchboard** is the CRM behind it: overview, contacts, pipeline, orders, automations, campaigns, and an agency view across clients.
+- **Lumenhaus** is the customer site: a fictional lighting studio with six lights, two services, a journal and an about page.
+- **Switchboard** is the CRM behind it, with a view for each desk: leadership, sales, HR, accounting, fulfilment, and an agency that runs several clients.
 
 Nothing is sold, charged or emailed. Payments and emails are simulated and labelled that way.
 
-## See it in 81 seconds
+## Watch the walkthrough
 
-[![Watch the walkthrough](portfolio/video-cover.png)](portfolio/lumenhaus-walkthrough.mp4)
+[![Watch the walkthrough](portfolio/video-cover.jpg)](portfolio/lumenhaus-walkthrough.mp4)
 
 | Customer site | CRM |
 |---|---|
-| ![Home page with a dimmable lamp](portfolio/screenshots/1-home.png) | ![CRM overview with revenue and funnel](portfolio/screenshots/3-crm-overview.png) |
-| ![Halo Lamp product page](portfolio/screenshots/2-product.png) | ![Sales pipeline](portfolio/screenshots/4-pipeline.png) |
+| ![Six lights on one wall](portfolio/screenshots/shop.jpg) | ![Leadership overview](portfolio/screenshots/leadership.jpg) |
+| ![Lighting design brochure](portfolio/screenshots/brochure.jpg) | ![Dispatch board](portfolio/screenshots/fulfilment.jpg) |
 
-Read the [case study](portfolio/case-study.md). All people and figures are sample data.
+Read the [case study](https://legaspisrp-blip.github.io/lumenhaus/case-study/), also as [text](portfolio/case-study.md). All people and figures are sample data.
 
 ## How it works
 
@@ -24,7 +24,9 @@ Every visitor gets a private copy of the sample data, opened by a random key kep
 
 | Rule | Where it is enforced |
 |---|---|
-| A client can only open their own workspace | `lh_i_auth`, called first by every CRM function |
+| A client can only open their own workspace, and a desk only its own work | `lh_i_role`, called first by every CRM function. `lh_i_auth` allows leadership and the agency only, so a desk is locked out unless a function names it |
+| Sales staff reach only their own contacts | `lh_i_staff` |
+| Leadership approves a bill before it can be paid | `lh_save_expense` |
 | Tables can't be read or written directly | Row level security with no policies, all grants revoked |
 | Revenue counts only after payment is confirmed | `lh_i_confirm_payment` and a check constraint on `lh_orders` |
 | Prices come from the database, not the browser | `lh_checkout` |
@@ -54,7 +56,7 @@ In a second terminal:
 npm run dev
 ```
 
-With both running, `npm run test:api` checks isolation, payments and the enquiry flow.
+With both running, `npm run test:api` checks isolation, desk limits, stock, payments and the enquiry flow.
 
 To re-render the film, from `film`:
 

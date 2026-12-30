@@ -56,7 +56,7 @@ function Shell() {
       <footer className="foot">
         <p className="mark">Lumenhaus</p>
         <nav aria-label="Footer">
-          <Link to="/shop">All lights</Link><Link to="/services/design">Lighting design</Link><Link to="/services/installation">Installation</Link><Link to="/journal">Journal</Link><Link to="/about">About</Link><Link to="/demo">CRM demo</Link>
+          <Link to="/shop">All lights</Link><Link to="/services/design">Lighting design</Link><Link to="/services/installation">Installation</Link><Link to="/journal">Journal</Link><Link to="/about">About</Link><Link to="/demo">CRM demo</Link><Link to="/case-study">Case study</Link>
         </nav>
         <p>Lumenhaus is a fictional studio made to show a customer site and CRM working together. What you enter goes into a private copy of the demo that only this browser can open, and it is deleted after three idle days.</p>
       </footer>

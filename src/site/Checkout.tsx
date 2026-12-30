@@ -61,6 +61,8 @@ export function Checkout() {
 }
 
 function PaySheet({ order, busy, error, onPay, onClose }: { order: Order; busy: boolean; error: string; onPay(ok: boolean): void; onClose(): void }) {
+  const [approved, setApproved] = useState(true);
+  const answer = (ok: boolean) => { setApproved(ok); onPay(ok); };
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => { ref.current!.showModal(); }, []);
   return (
@@ -69,8 +71,8 @@ function PaySheet({ order, busy, error, onPay, onClose }: { order: Order; busy: 
       <h2 id="pay-t">{money(order.total_cents)}</h2>
       <p>Order #{order.number} is waiting. In a live store, Stripe or PayMongo would open here. Choose what the bank says.</p>
       {error && <p className="err" role="alert">{error}</p>}
-      <button className="btn" disabled={busy} onClick={() => onPay(true)}>{busy ? 'Confirming' : 'Approve payment'}</button>
-      <button className="btn quiet" disabled={busy} onClick={() => onPay(false)}>Decline payment</button>
+      <button className="btn" disabled={busy} onClick={() => answer(true)}>{busy && approved ? 'Confirming' : 'Approve payment'}</button>
+      <button className="btn quiet" disabled={busy} onClick={() => answer(false)}>{busy && !approved ? 'Declining' : 'Decline payment'}</button>
       <button className="link" disabled={busy} onClick={() => ref.current!.close()}>Leave without paying</button>
     </dialog>
   );

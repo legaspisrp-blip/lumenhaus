@@ -237,6 +237,7 @@ i[data-finish=Chalk] { background: linear-gradient(135deg, #fff, #dcd8cf 55%, #a
   .room .btn { padding-inline: 1.1rem; font-size: .95rem; }
   .halo-intro, .scenes-head, .offers, .pdp, .checkout, .doors, .about-top, .beliefs > div, .lead-story, .spread, .paper-head, .sheets, .packs > div, .in-out, .ask > .wrap, .two-days > div { grid-template-columns: 1fr; }
   .change ol, .tiles, .journal ul, .desks { grid-template-columns: 1fr 1fr; } .change ol { gap: 2rem 4px; } .wall-scene { overflow: hidden; } .wall-scene svg { width: 190%; max-width: none; } .wall-scene a { display: none; }
+  .wall p span { display: none; }
   .keypad { grid-template-columns: 1fr; padding: 0 0 2rem; justify-items: center; row-gap: 1.5rem; } .keypad .sketch { grid-row: auto; }
   .checkout aside { order: -1; }
   .plan svg { min-height: 240px; }
