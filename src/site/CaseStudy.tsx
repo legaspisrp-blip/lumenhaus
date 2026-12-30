@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
+import { Tutorial } from './Tutorial';
 import './case.css';
 
 const img = (n: string) => `${import.meta.env.BASE_URL}case/${n}.jpg`;
@@ -32,7 +33,7 @@ export function CaseStudy() {
           <div><p className="lead">Lumenhaus is a made-up lighting studio with a real, working website and CRM. An enquiry or order on the site reaches the right person in the studio within seconds, along with the ad that started it.</p>
             <dl><div><dt>Kind</dt><dd>Concept project</dd></div><div><dt>Work</dt><dd>Product design, brand, front end, database</dd></div><div><dt>Built with</dt><dd>React, TypeScript, Supabase Postgres, GitHub Pages</dd></div></dl></div>
         </section>
-        <figure className="case-film"><video src={`${import.meta.env.BASE_URL}case/walkthrough.mp4`} poster={img('video-cover')} controls playsInline preload="none" /><figcaption>The whole journey in under two minutes. No sound.</figcaption></figure>
+        <figure className="case-film"><video src={`${import.meta.env.BASE_URL}case/walkthrough.mp4`} poster={img('video-cover')} controls playsInline preload="none" /><figcaption>The whole journey in under two minutes, with music.</figcaption></figure>
 
         <section className="wrap case-words"><h2>The problem</h2><div><p>A small business often keeps its website, leads, orders, staff and bills in separate tools. Nobody can say which ad led to a paying customer. Leads wait because no one saw them arrive. And when a shared tool does exist, everyone in it can see everything.</p><p>I wanted one system where a customer’s first click and the last invoice belong to the same story, and where each person opens it to find only their own work.</p></div></section>
 
@@ -47,6 +48,8 @@ export function CaseStudy() {
           <dl aria-live="polite"><div><dt>{name} sees</dt><dd>{sees}</dd></div><div><dt>Never sees</dt><dd>{never}</dd></div></dl>
           <p>A sixth view is for an agency that looks after several clients. One login covers them all, and each client’s records stay separate.</p>
         </div></section>
+
+        <section className="wrap case-words" id="tutorial"><h2>Learn it in two minutes</h2><div><p>A narrated tour for someone using the CRM for the first time: approving a bill, finding a customer, moving a deal, chasing an invoice and changing desks.</p><Tutorial /></div></section>
 
         <section className="wrap case-rules"><h2>Decisions I would defend</h2>
           <div><div><h3>Revenue means money received</h3><p>Winning a deal only raises an invoice. A single database function can mark an order as paid, and it refuses an amount that doesn’t match. If a payment provider sends the same confirmation twice, the second does nothing.</p></div>

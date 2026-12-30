@@ -3,6 +3,7 @@
 **A shop, a studio and the system that runs them.**
 
 - Case study with video: https://legaspisrp-blip.github.io/lumenhaus/case-study/
+- CRM tutorial, narrated: https://legaspisrp-blip.github.io/lumenhaus/demo/
 - Customer site: https://legaspisrp-blip.github.io/lumenhaus/
 - Open the CRM: https://legaspisrp-blip.github.io/lumenhaus/demo/
 - Code: https://github.com/legaspisrp-blip/lumenhaus

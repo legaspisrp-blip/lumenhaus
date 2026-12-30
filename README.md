@@ -11,12 +11,14 @@ Nothing is sold, charged or emailed. Payments and emails are simulated and label
 
 [![Watch the walkthrough](portfolio/video-cover.jpg)](portfolio/lumenhaus-walkthrough.mp4)
 
+New to the CRM? Watch the [two-minute narrated tutorial](portfolio/tutorial.mp4), with [captions](portfolio/tutorial.vtt).
+
 | Customer site | CRM |
 |---|---|
 | ![Six lights on one wall](portfolio/screenshots/shop.jpg) | ![Leadership overview](portfolio/screenshots/leadership.jpg) |
 | ![Lighting design brochure](portfolio/screenshots/brochure.jpg) | ![Dispatch board](portfolio/screenshots/fulfilment.jpg) |
 
-Read the [case study](https://legaspisrp-blip.github.io/lumenhaus/case-study/), also as [text](portfolio/case-study.md). All people and figures are sample data.
+Read the [case study](https://legaspisrp-blip.github.io/lumenhaus/case-study/), also as [text](portfolio/case-study.md). All people and figures are sample data. The narration was made with [Kokoro](https://github.com/k2-fsa/sherpa-onnx), an open-source synthetic voice (Apache 2.0). The music and sounds were made for this project.
 
 ## How it works
 

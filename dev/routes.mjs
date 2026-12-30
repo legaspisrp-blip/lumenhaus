@@ -13,4 +13,5 @@ writeFileSync('dist/.nojekyll', '');
 // The case study page shows the same pictures and video as the portfolio folder.
 cpSync('portfolio/screenshots', 'dist/case', { recursive: true });
 cpSync('portfolio/video-cover.jpg', 'dist/case/video-cover.jpg');
+for (const f of ['tutorial.mp4', 'tutorial.vtt', 'tutorial-cover.jpg']) cpSync(`portfolio/${f}`, `dist/case/${f}`);
 cpSync('portfolio/lumenhaus-walkthrough.mp4', 'dist/case/walkthrough.mp4');

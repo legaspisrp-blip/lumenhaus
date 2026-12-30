@@ -222,6 +222,7 @@ i[data-finish=Chalk] { background: linear-gradient(135deg, #fff, #dcd8cf 55%, #a
 .doors button:is(:hover, :focus-visible)::before { opacity: 1; }
 .doors button > * { position: relative; }
 .doors p { color: #d6d8da; max-width: 24em; } .doors span { font-weight: 600; color: var(--glow); }
+.tutorial { width: 100%; height: auto; aspect-ratio: 16 / 9; background: #20252b; border-radius: 4px; } .learn { display: grid; grid-template-columns: 1fr 1.8fr; gap: 1.5rem clamp(1.5rem, 4vw, 3.5rem); align-items: center; margin: 1.5rem 0; } .learn p { margin-top: .5rem; color: var(--ink-2); }
 .arrive { display: grid; gap: .8rem; } .arrive h2 { font-size: 1.7rem; }
 .arrive ul { display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; } .arrive a { font-weight: 600; text-underline-offset: 4px; }
 
@@ -236,6 +237,7 @@ i[data-finish=Chalk] { background: linear-gradient(135deg, #fff, #dcd8cf 55%, #a
   .room-scene { height: 58%; top: auto; bottom: 0; mask-image: linear-gradient(transparent, #000 30%); }
   .room .btn { padding-inline: 1.1rem; font-size: .95rem; }
   .halo-intro, .scenes-head, .offers, .pdp, .checkout, .doors, .about-top, .beliefs > div, .lead-story, .spread, .paper-head, .sheets, .packs > div, .in-out, .ask > .wrap, .two-days > div { grid-template-columns: 1fr; }
+  .learn { grid-template-columns: minmax(0, 1fr); }
   .change ol, .tiles, .journal ul, .desks { grid-template-columns: 1fr 1fr; } .change ol { gap: 2rem 4px; } .wall-scene { overflow: hidden; } .wall-scene svg { width: 190%; max-width: none; } .wall-scene a { display: none; }
   .wall p span { display: none; }
   .keypad { grid-template-columns: 1fr; padding: 0 0 2rem; justify-items: center; row-gap: 1.5rem; } .keypad .sketch { grid-row: auto; }

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { siteRpc, store } from '../lib/api';
+import { Tutorial } from './Tutorial';
 
 const LINKS = [
   ['Instagram ad', '?utm_source=instagram&utm_medium=social&utm_campaign=evening-rooms'],
@@ -37,6 +38,10 @@ export function Demo() {
       <h2>Or sit at one desk</h2>
       <ul className="desks">{DESKS.map(([r, t, d]) => <li key={r}><button onClick={() => enter(r)} disabled={!!busy}><b>{busy === r ? 'Opening' : t}</b><span>{d}</span></button></li>)}</ul>
       {error && <p className="err" role="alert">{error}</p>}
+      <div className="learn">
+        <div><h2>First time here?</h2><p>This two-minute tour explains each part of the CRM out loud. Captions are included.</p></div>
+        <Tutorial />
+      </div>
       <div className="arrive">
         <h2>Or arrive as a customer</h2>
         <p>Open a campaign link in a new tab, then enquire or buy. The CRM records where you came from.</p>
