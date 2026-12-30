@@ -7,6 +7,17 @@ A sample business that shows a customer website and a CRM working as one system.
 
 Nothing is sold, charged or emailed. Payments and emails are simulated and labelled that way.
 
+## See it in 81 seconds
+
+[![Watch the walkthrough](portfolio/video-cover.png)](portfolio/lumenhaus-walkthrough.mp4)
+
+| Customer site | CRM |
+|---|---|
+| ![Home page with a dimmable lamp](portfolio/screenshots/1-home.png) | ![CRM overview with revenue and funnel](portfolio/screenshots/3-crm-overview.png) |
+| ![Halo Lamp product page](portfolio/screenshots/2-product.png) | ![Sales pipeline](portfolio/screenshots/4-pipeline.png) |
+
+Read the [case study](portfolio/case-study.md). All people and figures are sample data.
+
 ## How it works
 
 Every visitor gets a private copy of the sample data, opened by a random key kept in their browser. Copies idle for three days are deleted, and at most 150 exist at once.
