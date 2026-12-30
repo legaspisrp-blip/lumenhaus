@@ -17,11 +17,12 @@ export function SiteLayout() {
 }
 
 function Shell() {
-  const { pathname, hash } = useLocation();
+  const { pathname: raw, hash } = useLocation();
+  const pathname = raw.replace(/(.)\/$/, '$1'); // GitHub Pages adds a trailing slash
   const cart = useCart();
   const last = useRef('');
   useEffect(() => {
-    document.title = TITLES[pathname.replace(/(.)\/$/, '$1')] ?? 'Your order, Lumenhaus';
+    document.title = TITLES[pathname] ?? 'Your order, Lumenhaus';
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView(); else scrollTo({ top: 0, behavior: 'instant' });
     if (last.current !== pathname) {
       last.current = pathname;

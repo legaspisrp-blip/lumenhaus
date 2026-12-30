@@ -6,6 +6,7 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  actions: read
 concurrency: { group: pages, cancel-in-progress: true }
 jobs:
   publish:
@@ -20,5 +21,19 @@ jobs:
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: dist }
+      # If Pages is set to "Deploy from a branch", GitHub also publishes the raw source on
+      # every push. Let that finish first so the built site is always the one left online.
+      - name: Let the branch publisher finish first
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          mode=$(gh api repos/$GITHUB_REPOSITORY/pages --jq .build_type)
+          echo "::notice::Pages source: $mode"
+          [ "$mode" = legacy ] || exit 0
+          for i in $(seq 40); do
+            left=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$GITHUB_SHA&event=dynamic" \
+              --jq '[.workflow_runs[] | select(.status != "completed")] | length')
+            [ "$left" = 0 ] && exit 0
+            sleep 5
+          done
       - id: deploy
         uses: actions/deploy-pages@v4
