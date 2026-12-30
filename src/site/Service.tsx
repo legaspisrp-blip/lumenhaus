@@ -52,7 +52,7 @@ function Enquiry({ id }: { id: keyof typeof SERVICES }) {
     setState('busy'); setError('');
     try {
       await flush();
-      await siteRpc('lh_submit_enquiry', { p: { ...identity(), ...f, service: id, page: location.pathname } });
+      await siteRpc('lh_submit_enquiry', { p: { ...identity(), ...f, service: id, page: `/services/${id}` } });
       setName(f.name.split(' ')[0]); setState('done');
     } catch (err) { setError((err as Error).message); setState('idle'); }
   }

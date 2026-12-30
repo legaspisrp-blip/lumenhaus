@@ -32,7 +32,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         setLines((ls) => ls.some((l) => l.option === option)
           ? ls.map((l) => (l.option === option ? { ...l, qty: Math.min(10, l.qty + qty) } : l))
           : [...ls, { option, qty }]);
-        track({ type: 'add_to_cart', page: location.pathname, ref: `halo ${option}` });
+        track({ type: 'add_to_cart', page: '/halo', ref: `halo ${option}` });
         setOpen(true);
       },
       setQty: (option, qty) => setLines((ls) => (qty < 1 ? ls.filter((l) => l.option !== option) : ls.map((l) => (l.option === option ? { ...l, qty: Math.min(10, qty) } : l)))),

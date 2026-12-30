@@ -31,7 +31,12 @@ export const useCrm = () => useContext(Ctx);
 const saved = (): Session | null => { try { return JSON.parse(store.get('lh_session') ?? 'null'); } catch { return null; } };
 
 export function CrmProvider({ children }: { children: ReactNode }) {
-  const go = useNavigate();
+  // useNavigate returns a new function on every page change. Reading it through a ref keeps
+  // the loading effects below from starting again each time.
+  const latest = useNavigate();
+  const navigate = useRef(latest);
+  navigate.current = latest;
+  const go = useCallback((to: string, o?: { replace?: boolean }) => { void navigate.current(to, o); }, []);
   const [session, setSession] = useState(saved);
   const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
   const [wsId, setWsId] = useState(() => store.get('lh_ws') ?? '');
