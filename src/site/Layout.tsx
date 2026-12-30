@@ -21,7 +21,7 @@ function Shell() {
   const cart = useCart();
   const last = useRef('');
   useEffect(() => {
-    document.title = TITLES[pathname] ?? 'Your order, Lumenhaus';
+    document.title = TITLES[pathname.replace(/(.)\/$/, '$1')] ?? 'Your order, Lumenhaus';
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView(); else scrollTo({ top: 0, behavior: 'instant' });
     if (last.current !== pathname) {
       last.current = pathname;
