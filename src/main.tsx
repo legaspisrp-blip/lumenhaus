@@ -1,0 +1,36 @@
+import { StrictMode, Suspense, lazy } from 'react';
+import { createRoot } from 'react-dom/client';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
+import '@fontsource/marcellus/latin-400.css';
+import '@fontsource-variable/hanken-grotesk';
+import './base.css';
+import { captureAttribution } from './lib/api';
+import { SiteLayout } from './site/Layout';
+import { Home } from './site/Home';
+import { Product } from './site/Product';
+import { Service } from './site/Service';
+import { Checkout } from './site/Checkout';
+import { OrderPage } from './site/OrderPage';
+import { Demo } from './site/Demo';
+
+const Crm = lazy(() => import('./crm/Crm'));
+captureAttribution();
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <BrowserRouter basename="/lumenhaus">
+      <Routes>
+        <Route element={<SiteLayout />}>
+          <Route index element={<Home />} />
+          <Route path="halo" element={<Product />} />
+          <Route path="services/:service" element={<Service />} />
+          <Route path="checkout" element={<Checkout />} />
+          <Route path="order/:id" element={<OrderPage />} />
+          <Route path="demo" element={<Demo />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Route>
+        <Route path="crm/*" element={<Suspense fallback={<div className="boot">Opening Switchboard</div>}><Crm /></Suspense>} />
+      </Routes>
+    </BrowserRouter>
+  </StrictMode>,
+);

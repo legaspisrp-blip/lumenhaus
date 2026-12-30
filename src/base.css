@@ -1,0 +1,32 @@
+:root {
+  --soot: #23282e;        /* deep charcoal, slightly blue, like a room at dusk */
+  --dusk: #39434e;
+  --plaster: #ecebe7;     /* off-white wall */
+  --paper: #f8f7f4;
+  --glow: #f6c46e;        /* lamplight */
+  --brass: #b98a3e;
+  --ember: #87530f;       /* amber dark enough for text */
+  --ink: #23282e;
+  --ink-2: #59606a;
+  --line: #d9d7d0;
+  --bad: #a93a2c;
+  --good: #2c6e49;
+  --serif: 'Marcellus', 'Iowan Old Style', Georgia, serif;
+  --sans: 'Hanken Grotesk Variable', system-ui, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body { margin: 0; background: var(--plaster); color: var(--ink); font: 400 1.0625rem/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+img, svg, video { display: block; max-width: 100%; }
+a { color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2.5px solid var(--brass); outline-offset: 3px; border-radius: 4px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.boot { min-height: 100vh; display: grid; place-items: center; font-family: var(--serif); font-size: 1.4rem; color: var(--ink-2); }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
