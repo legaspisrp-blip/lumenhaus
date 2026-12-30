@@ -1,14 +1,12 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { store, track } from '../lib/api';
+import { FINISHES, pathOf, product, type Finish, type Sku } from './products';
 
-export const FINISHES = ['Brass', 'Graphite', 'Chalk'] as const;
-export type Finish = (typeof FINISHES)[number];
-export const HALO_PRICE = 39000; // display only; the database sets the price charged
-
-type Line = { option: Finish; qty: number };
+export type Line = { sku: Sku; option: Finish; qty: number };
+const same = (l: Line, sku: Sku, option: Finish) => l.sku === sku && l.option === option;
 type Cart = {
   lines: Line[]; count: number; total: number; open: boolean;
-  setOpen(v: boolean): void; add(option: Finish, qty: number): void; setQty(option: Finish, qty: number): void; clear(): void;
+  setOpen(v: boolean): void; add(sku: Sku, option: Finish, qty: number): void; setQty(sku: Sku, option: Finish, qty: number): void; clear(): void;
 };
 const Ctx = createContext<Cart>(null!);
 export const useCart = () => useContext(Ctx);
@@ -16,7 +14,7 @@ export const useCart = () => useContext(Ctx);
 function load(): Line[] {
   try {
     const raw = JSON.parse(store.get('lh_cart') ?? '[]');
-    return raw.filter((l: Line) => FINISHES.includes(l.option) && l.qty >= 1 && l.qty <= 10);
+    return raw.map((l: Line) => ({ ...l, sku: l.sku ?? 'halo' })).filter((l: Line) => product(l.sku) && FINISHES.includes(l.option) && l.qty >= 1 && l.qty <= 10);
   } catch { return []; }
 }
 
@@ -27,15 +25,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const count = lines.reduce((n, l) => n + l.qty, 0);
   return (
     <Ctx value={{
-      lines, count, total: count * HALO_PRICE, open, setOpen,
-      add(option, qty) {
-        setLines((ls) => ls.some((l) => l.option === option)
-          ? ls.map((l) => (l.option === option ? { ...l, qty: Math.min(10, l.qty + qty) } : l))
-          : [...ls, { option, qty }]);
-        track({ type: 'add_to_cart', page: '/halo', ref: `halo ${option}` });
+      lines, count, total: lines.reduce((n, l) => n + l.qty * product(l.sku)!.price, 0), open, setOpen,
+      add(sku, option, qty) {
+        setLines((ls) => ls.some((l) => same(l, sku, option))
+          ? ls.map((l) => (same(l, sku, option) ? { ...l, qty: Math.min(10, l.qty + qty) } : l))
+          : [...ls, { sku, option, qty }]);
+        track({ type: 'add_to_cart', page: pathOf(sku), ref: `${sku} ${option}` });
         setOpen(true);
       },
-      setQty: (option, qty) => setLines((ls) => (qty < 1 ? ls.filter((l) => l.option !== option) : ls.map((l) => (l.option === option ? { ...l, qty: Math.min(10, qty) } : l)))),
+      setQty: (sku, option, qty) => setLines((ls) => (qty < 1 ? ls.filter((l) => !same(l, sku, option)) : ls.map((l) => (same(l, sku, option) ? { ...l, qty: Math.min(10, qty) } : l)))),
       clear: () => setLines([]),
     }}>{children}</Ctx>
   );

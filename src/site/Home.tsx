@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { money } from '../lib/format';
-import { FINISHES, HALO_PRICE, type Finish } from './cart';
+import { FINISHES, product, type Finish } from './products';
 import { Film } from './Film';
 import { Lamp } from './Lamp';
 import { Plan } from './Plan';
 import { Room } from './Room';
+import { Tiles } from './Shop';
+import { Sketch } from './Sketch';
 
 export function Home() {
   const [finish, setFinish] = useState<Finish>('Brass');
@@ -13,8 +15,8 @@ export function Home() {
     <>
       <Room>
         <h1>Evenings begin at the switch</h1>
-        <p>Lumenhaus designs how rooms feel after dark, fits the lighting, and makes one very good lamp.</p>
-        <div className="row"><Link className="btn lit" to="/services/design">Plan my lighting</Link><Link className="btn ghost" to="/halo">See the Halo Lamp</Link></div>
+        <p>Lumenhaus designs how rooms feel after dark, fits the lighting, and makes six lights of its own.</p>
+        <div className="row"><Link className="btn lit" to="/services/design">Plan my lighting</Link><Link className="btn ghost" to="/shop">See the lights</Link></div>
       </Room>
 
       <section className="halo-intro wrap">
@@ -23,9 +25,14 @@ export function Home() {
           <h2>The Halo Lamp</h2>
           <p>A single ring of light on a slim stem. It dims from reading-bright to a last-one-awake glow, and gets warmer as it goes down.</p>
           <FinishPicker value={finish} onChange={setFinish} />
-          <p className="price">{money(HALO_PRICE)}, delivered</p>
+          <p className="price">{money(product('halo')!.price)}, delivered</p>
           <Link className="btn" to={`/halo?finish=${finish}`}>Choose this lamp</Link>
         </div>
+      </section>
+
+      <section className="wrap also">
+        <div className="also-head"><h2>From a chandelier to a lamp you can carry</h2><Link to="/shop">See all six lights</Link></div>
+        <Tiles skus={['corona', 'arc', 'pebble']} />
       </section>
 
       <section className="scenes-section">
@@ -44,13 +51,13 @@ export function Home() {
 
       <Film />
 
-      <section className="wrap steps">
-        <h2>From first note to first evening</h2>
+      <section className="wrap change">
+        <h2>How one living room changed</h2>
         <ol>
-          <li><h3>Tell us about the room</h3><p>A few lines is plenty. We reply within one working day.</p></li>
-          <li><h3>We visit at dusk</h3><p>That is when you see what a room is missing.</p></li>
-          <li><h3>You get a plan</h3><p>Drawings, fittings and one fixed price.</p></li>
-          <li><h3>We fit it</h3><p>Most homes take two days, dust sheets included.</p></li>
+          <li><Sketch mode="before" title="A living room with one bright ceiling light" /><h3>Before</h3><p>One bright light in the middle of the ceiling. You send us a few lines about it and we reply within a working day.</p></li>
+          <li><Sketch mode="dusk" title="The same room at dusk with the lights off" /><h3>The visit, at dusk</h3><p>We come when the light is going, because that is when you can see what the room is missing.</p></li>
+          <li><Sketch mode="plan" title="The same room with new fittings drawn in" /><h3>The drawing, a week later</h3><p>Every fitting in its place, with one fixed price for the lot.</p></li>
+          <li><Sketch mode="after" title="The same room lit from the sides" /><h3>The first evening</h3><p>Most homes take two days to fit. Then you press one switch and sit down.</p></li>
         </ol>
         <Link className="btn" to="/services/design">Plan my lighting</Link>
       </section>

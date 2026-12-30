@@ -1,13 +1,13 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { useNavigate, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { Plus, Search } from 'lucide-react';
 import { ago, campaignName, cap, day, dayTime, money, sourceName } from '../lib/format';
-import { OWNERS, useCrm, type Activity, type Contact, type Message } from './data';
+import { OWNERS, edit, useCrm, type Activity, type Contact, type Message } from './data';
 import { DealForm, StageSelect } from './Pipeline';
 import { Empty, Modal, Page, Status, initials } from './ui';
 
 export function Contacts() {
-  const { data } = useCrm();
+  const { data, role } = useCrm();
   const { id } = useParams();
   const go = useNavigate();
   const [q, setQ] = useState('');
@@ -23,7 +23,7 @@ export function Contacts() {
   const open = data.contacts.find((c) => c.id === id);
 
   return (
-    <Page title="Contacts" sub={`${data.contacts.length} people, ${data.contacts.filter((c) => c.status === 'customer').length} of them customers.`} actions={<button className="b main" onClick={() => setAdding(true)}><Plus size={16} />Add contact</button>}>
+    <Page title={role === 'staff' ? 'My contacts' : 'Contacts'} sub={`${data.contacts.length} people, ${data.contacts.filter((c) => c.status === 'customer').length} of them customers.`} actions={<button className="b main" onClick={() => setAdding(true)}><Plus size={16} />Add contact</button>}>
       <div className="filters">
         <label className="search"><Search size={16} /><input type="search" value={q} onChange={(e) => { setQ(e.target.value); setLimit(50); }} placeholder="Name, email, city or tag" aria-label="Search contacts" /></label>
         <select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)}><option value="">Leads and customers</option><option value="lead">Leads</option><option value="customer">Customers</option></select>
@@ -75,7 +75,7 @@ type DetailData = { activities: Activity[]; messages: Message[]; events: Ev[] };
 const EVENTS: Record<string, string> = { page_view: 'Viewed', product_view: 'Looked at the product on', add_to_cart: 'Added to cart on' };
 
 function Detail({ c }: { c: Contact }) {
-  const { data, read, act, toast } = useCrm();
+  const { data, read, act, toast, role } = useCrm();
   const go = useNavigate();
   const [d, setD] = useState<DetailData | null>(null);
   const [mode, setMode] = useState<'' | 'edit' | 'deal' | 'task' | 'delete'>('');
@@ -108,7 +108,7 @@ function Detail({ c }: { c: Contact }) {
         <div><dt>Owner</dt><dd>{c.owner}</dd></div>
         {c.tags.length > 0 && <div><dt>Tags</dt><dd>{c.tags.join(', ')}</dd></div>}
       </dl>
-      <div className="actions"><button className="b" onClick={() => setMode('edit')}>Edit</button><button className="b" onClick={() => setMode('deal')}>Add deal</button><button className="b" onClick={() => setMode('task')}>Add task</button><button className="b plain" onClick={() => setMode('delete')}>Delete</button></div>
+      <div className="actions"><button className="b" onClick={() => setMode('edit')}>Edit</button><button className="b" onClick={() => setMode('deal')}>Add deal</button><button className="b" onClick={() => setMode('task')}>Add task</button>{role !== 'staff' && <button className="b plain" onClick={() => setMode('delete')}>Delete</button>}</div>
       {mode === 'deal' && <DealForm contactId={c.id} onDone={() => setMode('')} />}
       {mode === 'task' && <form className="form box" onSubmit={async (e) => {
         e.preventDefault(); const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
@@ -117,10 +117,10 @@ function Detail({ c }: { c: Contact }) {
         <div className="end"><button type="button" className="b" onClick={() => setMode('')}>Cancel</button><button className="b main">Add task</button></div></form>}
       {mode === 'delete' && <div className="box"><p>Delete {c.name} and their history? This can’t be undone.</p><div className="end"><button className="b" onClick={() => setMode('')}>Keep contact</button><button className="b danger" onClick={async () => { if (await act('lh_delete_contact', { p_contact: c.id }, 'Contact deleted')) go('/crm/contacts'); else setMode(''); }}>Delete contact</button></div></div>}
 
-      {tasks.map((t) => <label key={t.id} className="task-line"><input type="checkbox" checked={false} onChange={() => act('lh_save_task', { p_task: t.id, p: { done: true } }, 'Task done')} />{t.title}<small>{ago(t.due_at)}</small></label>)}
+      {tasks.map((t) => <label key={t.id} className="task-line"><input type="checkbox" checked={false} onChange={() => act('lh_save_task', { p_task: t.id, p: { done: true } }, 'Task done', (x) => ({ tasks: edit(x.tasks, t.id, { done: true }) }))} />{t.title}<small>{ago(t.due_at)}</small></label>)}
       {(deals.length > 0 || orders.length > 0) && <ul className="linked">
         {deals.map((x) => <li key={x.id}><span><b>{x.title}</b><small>{money(x.value_cents)}</small></span><StageSelect deal={x} /></li>)}
-        {orders.map((o) => <li key={o.id}><span><b>{o.kind === 'service' ? 'Invoice' : 'Order'} #{o.number}</b><small>{money(o.total_cents)}, {day(o.created_at)}</small></span><Status kind={o.status === 'paid' ? 'good' : o.status === 'pending' ? 'wait' : 'off'}>{o.status === 'pending' ? 'Awaiting payment' : cap(o.status)}</Status></li>)}
+        {orders.map((o) => <li key={o.id}><span><b>{role === 'staff' ? <>{o.kind === 'service' ? 'Invoice' : 'Order'} #{o.number}</> : <Link to={`/crm/invoices/${o.id}`}>{o.kind === 'service' ? 'Invoice' : 'Order'} #{o.number}</Link>}</b><small>{money(o.total_cents)}, {day(o.created_at)}</small></span><Status kind={o.status === 'paid' ? 'good' : o.status === 'pending' ? 'wait' : 'off'}>{o.status === 'pending' ? 'Awaiting payment' : cap(o.status)}</Status></li>)}
       </ul>}
 
       <h3>Timeline</h3>

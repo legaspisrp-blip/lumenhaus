@@ -12,6 +12,9 @@ import { Service } from './site/Service';
 import { Checkout } from './site/Checkout';
 import { OrderPage } from './site/OrderPage';
 import { Demo } from './site/Demo';
+import { Shop } from './site/Shop';
+import { About } from './site/About';
+import { Article, Journal } from './site/Journal';
 
 const Crm = lazy(() => import('./crm/Crm'));
 captureAttribution();
@@ -23,13 +26,18 @@ createRoot(document.getElementById('root')!).render(
         <Route element={<SiteLayout />}>
           <Route index element={<Home />} />
           <Route path="halo" element={<Product />} />
+          <Route path="shop" element={<Shop />} />
+          <Route path="shop/:sku" element={<Product />} />
+          <Route path="about" element={<About />} />
+          <Route path="journal" element={<Journal />} />
+          <Route path="journal/:slug" element={<Article />} />
           <Route path="services/:service" element={<Service />} />
           <Route path="checkout" element={<Checkout />} />
           <Route path="order/:id" element={<OrderPage />} />
           <Route path="demo" element={<Demo />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
-        <Route path="crm/*" element={<Suspense fallback={<div className="boot">Opening Switchboard</div>}><Crm /></Suspense>} />
+        <Route path="crm/*" element={<Suspense fallback={<div className="boot crm-boot">Opening Switchboard</div>}><Crm /></Suspense>} />
       </Routes>
     </BrowserRouter>
   </StrictMode>,

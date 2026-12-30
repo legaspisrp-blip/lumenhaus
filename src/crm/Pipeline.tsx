@@ -1,9 +1,10 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
-import { DndContext, DragOverlay, MouseSensor, TouchSensor, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core';
+import { DndContext, DragOverlay, MeasuringStrategy, MouseSensor, TouchSensor, pointerWithin, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core';
 import { Plus } from 'lucide-react';
 import { ago, cap, money, sourceName } from '../lib/format';
 import { STAGES, useCrm, type Deal, type Stage } from './data';
+import { useFlip } from './flip';
 import { Modal, Page } from './ui';
 
 const REASONS = ['Went with another studio', 'Budget', 'No reply', 'Timing'];
@@ -18,7 +19,8 @@ function useMove() {
     const name = contact(d.contact_id)?.name;
     const followUp = data.automations.some((a) => a.trigger === 'proposal_sent' && a.enabled);
     void act('lh_save_deal', { p_deal: d.id, p: { stage, lost_reason: reason ?? '' } },
-      stage === 'won' ? `${name} won. Invoice raised, awaiting payment` : stage === 'proposal' && followUp ? `${name} moved to Proposal. Follow-up email scheduled` : `${name} moved to ${cap(stage)}`);
+      stage === 'won' ? `${name} won. Invoice raised, awaiting payment` : stage === 'proposal' && followUp ? `${name} moved to Proposal. Follow-up email scheduled` : `${name} moved to ${cap(stage)}`,
+      (s) => ({ deals: [{ ...d, stage, lost_reason: reason ?? '', stage_changed_at: new Date().toISOString() }, ...s.deals.filter((x) => x.id !== d.id)] }));
   };
   const dialog = losing && (
     <Modal title="Why was it lost?" onClose={() => setLosing(null)}>
@@ -39,6 +41,7 @@ export function Pipeline() {
   const { move, dialog } = useMove();
   const [drag, setDrag] = useState<Deal | null>(null);
   const [adding, setAdding] = useState(false);
+  const board = useFlip(data);
   const sensors = useSensors(useSensor(MouseSensor, { activationConstraint: { distance: 6 } }), useSensor(TouchSensor, { activationConstraint: { delay: 220, tolerance: 8 } }));
   const recent = (d: Deal) => Date.now() - +new Date(d.stage_changed_at) < 30 * 864e5;
   const open = data.deals.filter((d) => d.stage !== 'won' && d.stage !== 'lost');
@@ -51,12 +54,12 @@ export function Pipeline() {
   }
   return (
     <Page title="Pipeline" sub={`${money(open.reduce((n, d) => n + d.value_cents, 0))} across ${open.length} open deals. ${wonRate}% of finished deals were won.`} actions={<button className="b main" onClick={() => setAdding(true)}><Plus size={16} />Add deal</button>}>
-      <DndContext sensors={sensors} onDragStart={(e) => setDrag(data.deals.find((d) => d.id === e.active.id) ?? null)} onDragCancel={() => setDrag(null)} onDragEnd={onEnd}>
-        <div className="board">{STAGES.map((s) => {
+      <DndContext sensors={sensors} collisionDetection={pointerWithin} measuring={{ droppable: { strategy: MeasuringStrategy.Always } }} onDragStart={(e) => setDrag(data.deals.find((d) => d.id === e.active.id) ?? null)} onDragCancel={() => setDrag(null)} onDragEnd={onEnd}>
+        <div className="board" ref={board}>{STAGES.map((s) => {
           const all = data.deals.filter((d) => d.stage === s);
           return <Column key={s} stage={s} deals={s === 'won' || s === 'lost' ? all.filter(recent) : all} />;
         })}</div>
-        <DragOverlay dropAnimation={null}>{drag && <div className="deal lifted"><Card d={drag} /></div>}</DragOverlay>
+        <DragOverlay dropAnimation={{ duration: 220, easing: 'cubic-bezier(.2, .8, .2, 1)' }}>{drag && <div className="deal lifted"><Card d={drag} /></div>}</DragOverlay>
       </DndContext>
       {adding && <Modal title="Add deal" onClose={() => setAdding(false)}><DealForm onDone={() => setAdding(false)} /></Modal>}
       {dialog}
@@ -76,7 +79,7 @@ function Column({ stage, deals }: { stage: Stage; deals: Deal[] }) {
 
 function Draggable({ d }: { d: Deal }) {
   const { setNodeRef, listeners, isDragging } = useDraggable({ id: d.id });
-  return <article ref={setNodeRef} className="deal" data-ghost={isDragging || undefined} {...listeners}><Card d={d} /><StageSelect deal={d} /></article>;
+  return <article ref={setNodeRef} className="deal" data-flip={isDragging ? undefined : d.id} data-ghost={isDragging || undefined} {...listeners}><Card d={d} /><StageSelect deal={d} /></article>;
 }
 
 function Card({ d }: { d: Deal }) {

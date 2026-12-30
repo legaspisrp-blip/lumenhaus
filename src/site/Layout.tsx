@@ -4,12 +4,15 @@ import { Minus, Plus, ShoppingBag, X } from 'lucide-react';
 import './site.css';
 import { track } from '../lib/api';
 import { money } from '../lib/format';
-import { CartProvider, HALO_PRICE, useCart } from './cart';
+import { CartProvider, useCart } from './cart';
+import { ARTICLES } from './articles';
+import { PRODUCTS, pathOf, product } from './products';
 import { Lamp } from './Lamp';
 
 const TITLES: Record<string, string> = {
-  '/': 'Lumenhaus, a lighting studio', '/halo': 'Halo Lamp, Lumenhaus', '/services/design': 'Lighting design, Lumenhaus',
+  '/': 'Lumenhaus, a lighting studio', '/shop': 'All lights, Lumenhaus', '/about': 'About, Lumenhaus', '/journal': 'Journal, Lumenhaus', '/services/design': 'Lighting design, Lumenhaus',
   '/services/installation': 'Installation, Lumenhaus', '/checkout': 'Checkout, Lumenhaus', '/demo': 'Open the CRM, Lumenhaus',
+  ...Object.fromEntries(PRODUCTS.map((p) => [pathOf(p.sku), `${p.name}, Lumenhaus`])), ...Object.fromEntries(ARTICLES.map((a) => [`/journal/${a.slug}`, `${a.title}, Lumenhaus`])),
 };
 
 export function SiteLayout() {
@@ -27,7 +30,8 @@ function Shell() {
     if (last.current !== pathname) {
       last.current = pathname;
       if (pathname !== '/demo') track({ type: 'page_view', page: pathname });
-      if (pathname === '/halo') track({ type: 'product_view', page: pathname, ref: 'halo' });
+      const seen = PRODUCTS.find((p) => pathOf(p.sku) === pathname);
+      if (seen) track({ type: 'product_view', page: pathname, ref: seen.sku });
     }
   }, [pathname, hash]);
 
@@ -38,19 +42,21 @@ function Shell() {
       <div className={pathname === '/' ? 'over' : undefined}><header className="top">
         <Link to="/" className="mark">Lumenhaus</Link>
         <nav aria-label="Main">
-          <NavLink to="/halo">Halo Lamp</NavLink>
+          <NavLink to="/shop" className={({ isActive }) => (isActive || pathname === '/halo' ? 'active' : '')}>Lights</NavLink>
           <NavLink to="/services/design">Design</NavLink>
           <NavLink to="/services/installation">Installation</NavLink>
+          <NavLink to="/journal">Journal</NavLink>
+          <NavLink to="/about">About</NavLink>
         </nav>
         <button className="bag" onClick={() => cart.setOpen(true)} aria-label={`Open cart, ${cart.count} ${cart.count === 1 ? 'item' : 'items'}`}>
           <ShoppingBag size={20} strokeWidth={1.6} />{cart.count > 0 && <b>{cart.count}</b>}
         </button>
       </header></div>
-      <main id="main"><Outlet /></main>
+      <main id="main" key={pathname}><Outlet /></main>
       <footer className="foot">
         <p className="mark">Lumenhaus</p>
         <nav aria-label="Footer">
-          <Link to="/halo">Halo Lamp</Link><Link to="/services/design">Lighting design</Link><Link to="/services/installation">Installation</Link><Link to="/demo">CRM demo</Link>
+          <Link to="/shop">All lights</Link><Link to="/services/design">Lighting design</Link><Link to="/services/installation">Installation</Link><Link to="/journal">Journal</Link><Link to="/about">About</Link><Link to="/demo">CRM demo</Link>
         </nav>
         <p>Lumenhaus is a fictional studio made to show a customer site and CRM working together. What you enter goes into a private copy of the demo that only this browser can open, and it is deleted after three idle days.</p>
       </footer>
@@ -72,13 +78,13 @@ function CartDrawer() {
       <div className="cart-in">
         <header><h2>Your cart</h2><button className="icon" onClick={() => cart.setOpen(false)} aria-label="Close cart"><X size={20} /></button></header>
         {cart.lines.length === 0 ? (
-          <div className="cart-empty"><p>Nothing here yet.</p><Link className="btn" to="/halo" onClick={() => cart.setOpen(false)}>See the Halo Lamp</Link></div>
+          <div className="cart-empty"><p>Nothing here yet.</p><Link className="btn" to="/shop" onClick={() => cart.setOpen(false)}>See the lights</Link></div>
         ) : (<>
           <ul>{cart.lines.map((l) => (
-            <li key={l.option}>
-              <div className="thumb"><Lamp finish={l.option} lum={0.7} /></div>
-              <div><b>Halo Lamp</b><span>{l.option}</span><Qty value={l.qty} onChange={(q) => cart.setQty(l.option, q)} min={0} /></div>
-              <p>{money(l.qty * HALO_PRICE)}</p>
+            <li key={l.sku + l.option}>
+              <div className="thumb"><Lamp sku={l.sku} finish={l.option} lum={0.7} /></div>
+              <div><b>{product(l.sku)!.name}</b><span>{l.option}</span><Qty value={l.qty} onChange={(q) => cart.setQty(l.sku, l.option, q)} min={0} /></div>
+              <p>{money(l.qty * product(l.sku)!.price)}</p>
             </li>))}
           </ul>
           <footer>

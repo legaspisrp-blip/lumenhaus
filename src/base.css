@@ -26,6 +26,10 @@ button { cursor: pointer; }
 :focus-visible { outline: 2.5px solid var(--brass); outline-offset: 3px; border-radius: 4px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .boot { min-height: 100vh; display: grid; place-items: center; font-family: var(--serif); font-size: 1.4rem; color: var(--ink-2); }
+/* The CRM's own frame while it loads, so opening it doesn't flash an empty page. */
+.crm-boot { background: linear-gradient(90deg, var(--soot) 232px, #f5f5f3 232px); padding-left: 232px; animation: appear .3s .15s both; }
+@keyframes appear { from { opacity: 0; } }
+@media (max-width: 860px) { .crm-boot { background: #f5f5f3; padding-left: 0; } }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }

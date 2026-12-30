@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { flush, identity, siteRpc } from '../lib/api';
 import { money } from '../lib/format';
-import { HALO_PRICE, useCart } from './cart';
+import { useCart } from './cart';
+import { product } from './products';
 import { Lamp } from './Lamp';
 
 type Order = { id: string; number: number; total_cents: number };
@@ -14,7 +15,7 @@ export function Checkout() {
   const [error, setError] = useState('');
   const [order, setOrder] = useState<Order | null>(null);
 
-  if (!cart.lines.length && !order) return <section className="wrap empty"><h1>Your cart is empty</h1><Link className="btn" to="/halo">See the Halo Lamp</Link></section>;
+  if (!cart.lines.length && !order) return <section className="wrap empty"><h1>Your cart is empty</h1><Link className="btn" to="/shop">See the lights</Link></section>;
 
   async function start(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -22,7 +23,7 @@ export function Checkout() {
     setBusy(true); setError('');
     try {
       await flush();
-      setOrder(await siteRpc<Order>('lh_checkout', { p: { ...identity(), ...f, page: '/checkout', items: cart.lines.map((l) => ({ sku: 'halo', option: l.option, qty: l.qty })) } }));
+      setOrder(await siteRpc<Order>('lh_checkout', { p: { ...identity(), ...f, page: '/checkout', items: cart.lines.map((l) => ({ sku: l.sku, option: l.option, qty: l.qty })) } }));
     } catch (err) { setError((err as Error).message); }
     setBusy(false);
   }
@@ -51,7 +52,7 @@ export function Checkout() {
       </form>
       <aside>
         <h2>Your order</h2>
-        <ul>{cart.lines.map((l) => <li key={l.option}><div className="thumb"><Lamp finish={l.option} lum={0.7} /></div><div><b>Halo Lamp</b><span>{l.option}, {l.qty}</span></div><p>{money(l.qty * HALO_PRICE)}</p></li>)}</ul>
+        <ul>{cart.lines.map((l) => <li key={l.sku + l.option}><div className="thumb"><Lamp sku={l.sku} finish={l.option} lum={0.7} /></div><div><b>{product(l.sku)!.name}</b><span>{l.option}, {l.qty}</span></div><p>{money(l.qty * product(l.sku)!.price)}</p></li>)}</ul>
         <p className="sum"><span>Total, delivery included</span><b>{money(cart.total)}</b></p>
       </aside>
       {order && <PaySheet order={order} busy={busy} error={error} onPay={pay} onClose={() => { setOrder(null); setError(''); }} />}

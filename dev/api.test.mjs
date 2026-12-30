@@ -117,3 +117,63 @@ test('contacts, notes, tasks and automations can be edited, and reset restores t
   assert.equal(s.contacts.length, 160);
   assert.equal(s.automations[0].enabled, true);
 });
+
+test('each desk sees and does only its own work', async () => {
+  const k = await call('lh_open_sandbox');
+  const as = {};
+  for (const r of ['owner', 'staff', 'hr', 'accounting', 'fulfilment']) { as[r] = await login(k, r); as[r].s = await snap(as[r]); as[r].p = { p_token: as[r].token, p_ws: as[r].main }; }
+  const { owner: o, staff, hr, accounting: acc, fulfilment: ful } = as;
+  // Sales: own contacts only, no pay, no company money.
+  assert.ok(staff.s.contacts.length > 20 && staff.s.contacts.every((c) => c.owner === 'Ines Moreau'));
+  const mine = new Set(staff.s.contacts.map((c) => c.id));
+  assert.ok([...staff.s.deals, ...staff.s.orders, ...staff.s.tasks, ...staff.s.recent].every((x) => mine.has(x.contact_id)));
+  assert.ok(staff.s.people.length && staff.s.people.every((x) => !('pay_cents' in x)));
+  assert.deepEqual([staff.s.expenses, staff.s.traffic, staff.s.automations], [[], [], []]);
+  assert.equal(staff.workspaces[0].revenue_30_cents, undefined);
+  const theirs = o.s.contacts.find((c) => c.owner === 'Daniel Okoro');
+  const theirDeal = o.s.deals.find((d) => o.s.contacts.find((c) => c.id === d.contact_id).owner === 'Daniel Okoro');
+  await assert.rejects(call('lh_contact_detail', { ...staff.p, p_contact: theirs.id }), /no_access/);
+  await assert.rejects(call('lh_save_deal', { ...staff.p, p_deal: theirDeal.id, p: { stage: 'lost', contact_id: staff.s.contacts[0].id } }), /no_access/);
+  await assert.rejects(call('lh_delete_contact', { ...staff.p, p_contact: staff.s.contacts[0].id }), /no_access/);
+  await call('lh_add_note', { ...staff.p, p_contact: staff.s.contacts[0].id, p_body: 'Mine' });
+  // HR: people and pay, never customers.
+  assert.ok(hr.s.people.every((x) => x.pay_cents > 0));
+  assert.deepEqual([hr.s.contacts, hr.s.orders, hr.s.deals, hr.s.products, hr.s.expenses], [[], [], [], [], []]);
+  await call('lh_save_time_off', { ...staff.p, p_request: null, p: { kind: 'Holiday', from_day: new Date(Date.now() + 5e9).toISOString().slice(0, 10), to_day: new Date(Date.now() + 5.2e9).toISOString().slice(0, 10) } });
+  const req = (await snap(hr)).time_off.filter((t) => t.status === 'requested');
+  assert.equal(req.length, 3);
+  await assert.rejects(call('lh_save_time_off', { ...staff.p, p_request: req[0].id, p: { status: 'approved' } }), /no_access/);
+  await call('lh_save_time_off', { ...hr.p, p_request: req[0].id, p: { status: 'approved' } });
+  // Accounting: takes payment but cannot ship, and cannot approve its own bills.
+  assert.deepEqual([acc.s.deals, acc.s.people, acc.s.tasks], [[], [], []]);
+  const due = acc.s.orders.find((x) => x.status === 'pending' && x.kind === 'service');
+  await call('lh_send_reminder', { ...acc.p, p_order: due.id });
+  await assert.rejects(call('lh_send_reminder', { ...acc.p, p_order: due.id }), /already/);
+  await call('lh_update_order', { ...acc.p, p_order: due.id, p: { simulate_payment: true } });
+  await assert.rejects(call('lh_update_order', { ...acc.p, p_order: due.id, p: { fulfilment: 'shipped' } }), /no_access/);
+  const bill = acc.s.expenses.find((x) => x.status === 'to_approve');
+  await assert.rejects(call('lh_save_expense', { ...acc.p, p_expense: bill.id, p: { status: 'approved' } }), /no_access/);
+  await assert.rejects(call('lh_save_expense', { ...acc.p, p_expense: bill.id, p: { status: 'paid' } }), /approves/);
+  await call('lh_save_expense', { ...o.p, p_expense: bill.id, p: { status: 'approved' } });
+  await call('lh_save_expense', { ...acc.p, p_expense: bill.id, p: { status: 'paid' } });
+  // Fulfilment: paid orders without prices, can ship, cannot take payment.
+  assert.ok(ful.s.orders.length && ful.s.orders.every((x) => x.status === 'paid' && !('total_cents' in x) && x.items.every((i) => !('price_cents' in i))));
+  assert.ok(ful.s.contacts.every((c) => c.email === ''));
+  await call('lh_update_order', { ...ful.p, p_order: ful.s.orders[0].id, p: { fulfilment: 'shipped' } });
+  await assert.rejects(call('lh_update_order', { ...ful.p, p_order: ful.s.orders[0].id, p: { simulate_payment: true } }), /no_access/);
+  // Everyone but leadership and the agency is locked out of the rest by default.
+  for (const r of [staff, hr, acc, ful]) await assert.rejects(call('lh_save_automation', { ...r.p, p_automation: o.s.automations[0].id, p: { enabled: false } }), /no_access/);
+});
+
+test('a paid order takes stock off the shelf, and an empty shelf refuses the sale', async () => {
+  const k = await call('lh_open_sandbox'), o = await login(k, 'owner');
+  const stock = async () => (await snap(o)).products.find((x) => x.sku === 'corona');
+  const before = await stock();
+  const buy = (qty) => call('lh_checkout', { p_key: k, p: { ...person, items: [{ sku: 'corona', option: 'Brass', qty }] } });
+  const order = await buy(2);
+  assert.equal(order.total_cents, 296000);
+  assert.equal((await stock()).stock, before.stock);
+  await call('lh_simulate_payment', { p_key: k, p_order: order.id, p_approve: true });
+  assert.equal((await stock()).stock, before.stock - 2);
+  await assert.rejects(buy(before.stock), /out of stock/);
+});

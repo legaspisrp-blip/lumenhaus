@@ -1,0 +1,28 @@
+export type Art = 'layers' | 'kelvin' | 'pendant' | 'low';
+export type ArticleInfo = { slug: string; title: string; by: string; date: string; minutes: number; intro: string; art: Art; body: ({ h: string } | string)[]; link: [string, string] };
+export const ARTICLES: ArticleInfo[] = [
+  { slug: 'one-ceiling-light', title: 'Why one ceiling light is never enough', by: 'Ines Moreau', date: '2026-12-09', minutes: 4, art: 'layers', link: ['/services/design', 'Have a room planned'],
+    intro: 'A single bright light in the middle of the ceiling lets you see everything and enjoy none of it. The fix is usually three smaller lights at different heights.',
+    body: ['A ceiling light does one job well. It fills a room evenly, so you can find your keys. The trouble starts when it is the only light. Everything gets the same brightness, shadows fall straight down on faces, and there is nowhere for the eye to rest.', { h: 'Think in layers' },
+      'Designers talk about three layers. General light lets you move around safely. Task light falls where you read, chop or write. Accent light goes on a wall, a shelf or a plant, and gives the room depth. A living room usually wants a little of the first and more of the other two.', { h: 'Bring it down' },
+      'The most useful change costs nothing: put light below eye level when you are sitting. A lamp on a side table lights faces from the side, which is kinder than from above. A light on the floor behind a chair pushes the wall back and makes a small room feel wider.', { h: 'A place to begin' },
+      'Tonight, turn off the ceiling light and put two lamps in opposite corners. Use bulbs of the same warmth. If you find you want a third, you already know where it goes: wherever you keep squinting.'] },
+  { slug: 'warm-and-cool-light', title: 'Warm or cool? How to read the number on a bulb', by: 'Mei Lin Foss', date: '2026-11-18', minutes: 3, art: 'kelvin', link: ['/halo', 'See a lamp that does the whole range'],
+    intro: 'The K on the box stands for kelvin, and it tells you the colour of the light. Low numbers look like a candle. High numbers look like a cloudy noon.',
+    body: ['It feels backwards at first. A higher number means a cooler, bluer light. Candle flame sits near 1800 K, an old filament bulb near 2700 K, and daylight at midday above 5000 K.', { h: 'What to use where' },
+      'For rooms you relax in, stay at 2700 K or below. Kitchens and bathrooms can take 3000 K, which keeps white tiles looking white. Go to 4000 K at a workbench or a desk you use in the daytime, and leave it off after dinner.', { h: 'Match the bulbs you can see together' },
+      'Two bulbs of different warmth in one view make both look wrong. If you are replacing one, replace the ones beside it too. This matters more than getting the exact number right.', { h: 'Check one more thing' },
+      'Look for the CRI, which says how truthfully a light shows colour. The scale runs to 100. We use 90 or more wherever there is food, art or skin, which covers most of a home.'] },
+  { slug: 'pendant-height', title: 'How high to hang a pendant', by: 'Daniel Okoro', date: '2026-10-27', minutes: 3, art: 'pendant', link: ['/shop/drop', 'See the Drop Pendant'],
+    intro: 'Hang it too high and it glares. Too low and you talk to a lampshade. Here are the measurements our electricians start from, and when to ignore them.',
+    body: ['Over a dining table, start with the bottom of the shade 75 to 85 cm above the tabletop. At that height it lights the food and stays below the eye line of most people sitting down.', { h: 'Over a counter' },
+      'Kitchen counters are higher and people stand at them, so go to about 80 to 90 cm above the surface. Then stand where you cook. If you can see the bulb, raise it or choose a deeper shade.', { h: 'Where people walk' },
+      'Keep at least 2.1 m clear under anything hanging in a hallway or an open floor. Tall household? Add a little more.', { h: 'Test before you drill' },
+      'Tie a balloon or a paper bag to a string, tape it to the ceiling and live with it for an evening. It looks silly and saves a lot of plaster. When we fit a pendant we leave spare cable in the ceiling cup, so it can come down a few centimetres later.'] },
+  { slug: 'chandelier-in-a-low-room', title: 'A chandelier in a room with a low ceiling', by: 'Elise Varga', date: '2026-10-06', minutes: 4, art: 'low', link: ['/shop/corona', 'See the Corona Chandelier'],
+    intro: 'You do not need a stairwell and a butler. You need a table to hang it over, and a chandelier that is wider than it is tall.',
+    body: ['Most homes have ceilings of about 2.4 m. Take off 2.1 m for walking under and a chandelier has 30 cm to play with, which is not enough. So do not hang it where people walk. Hang it over something: a dining table, a kitchen island, the foot of a bed.', { h: 'Pick the width first' },
+      'An old rule still works for size. Add the length and width of the room in feet, and read the answer as inches. A room of 12 by 14 feet suits something about 26 inches across, or 66 cm. Over a table, keep it to two thirds of the table’s width so nobody stands up into it.', { h: 'Then turn it down' },
+      'Many small lights add up quickly. Put a chandelier on its own dimmer and expect to run it at a third. It should be the brightest thing you notice and the least of the light you read by.', { h: 'Ask about the ceiling' },
+      'Weight is the part people forget. Ours is 14 kg, which needs a hook fixed to a joist and not to the plasterboard. An electrician can check in a few minutes, and it is worth doing before you fall in love.'] },
+];

@@ -1,0 +1,18 @@
+.invoice { background: #fff; color: #23282e; border: 1px solid #e3e2de; border-radius: 6px; padding: clamp(1.25rem, 4vw, 2.5rem); display: grid; gap: 1.8rem; font-size: .9375rem; line-height: 1.5; }
+.invoice header { display: flex; justify-content: space-between; gap: 1rem; align-items: start; } .invoice header p { color: #59606a; }
+.invoice header .invoice-mark { font-family: var(--serif); font-size: 1.7rem; line-height: 1.2; color: #23282e; }
+.invoice-no { text-align: right; } .invoice h3 { font-size: 1.1rem; font-weight: 600; margin: 0; }
+.invoice header .stamp { display: inline-block; margin-top: .35rem; padding: .1rem .7rem; border-radius: 4px; background: #fbf0da; color: #6d430b; font-weight: 600; font-size: .875rem; }
+.invoice[data-state=paid] header .stamp { background: #e2f0e7; color: #22583a; } .invoice[data-state=late] header .stamp { background: #f8e3df; color: #93301f; }
+.invoice dl { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 1rem; margin: 0; } .invoice dt { color: #59606a; font-size: .875rem; } .invoice dd { margin: 0; overflow-wrap: anywhere; }
+.invoice table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; } .invoice th { text-align: left; font-weight: 500; color: #59606a; font-size: .875rem; padding: .5rem 0; border-bottom: 1.5px solid #23282e; }
+.invoice td { padding: .75rem 0; border-bottom: 1px solid #e9e7e2; vertical-align: top; } .invoice td small { display: block; color: #59606a; } .invoice :is(th, tbody td):nth-child(n+2), .invoice tfoot td { text-align: right; padding-left: .75rem; }
+.invoice tfoot tr:last-child td { border: 0; font-size: 1.1rem; } .invoice footer { all: unset; color: #59606a; font-size: .875rem; }
+@media print {
+  @page { margin: 14mm; }
+  /* One page: the rest of the screen is hidden and takes no room. */
+  html:has(.invoice), body:has(.invoice), body:has(.invoice) #root { height: 90vh; min-height: 0; overflow: hidden; }
+  body:has(.invoice) * { visibility: hidden; } body:has(.invoice) .invoice, body:has(.invoice) .invoice * { visibility: visible; }
+  body:has(.invoice) .invoice { border: 0; padding: 0; } body:has(.invoice) dialog::backdrop { display: none; }
+  body:has(.invoice) dialog { position: absolute; inset: 0 0 auto; width: 100%; max-width: none; margin: 0; padding: 0; border: 0; box-shadow: none; max-height: none; overflow: visible; animation: none; } .invoice * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}

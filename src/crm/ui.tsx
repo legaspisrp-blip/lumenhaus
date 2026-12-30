@@ -1,11 +1,11 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 
-export function Modal({ title, onClose, children, side }: { title: string; onClose(): void; children: ReactNode; side?: boolean }) {
+export function Modal({ title, onClose, children, side, wide }: { title: string; onClose(): void; children: ReactNode; side?: boolean; wide?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => { if (!ref.current!.open) ref.current!.showModal(); }, []);
   return (
-    <dialog ref={ref} className={side ? 'modal side' : 'modal'} aria-label={title} onClose={onClose} onMouseDown={(e) => e.target === ref.current && ref.current.close()}>
+    <dialog ref={ref} className={side ? 'modal side' : wide ? 'modal wide' : 'modal'} aria-label={title} onClose={onClose} onMouseDown={(e) => e.target === ref.current && ref.current.close()}>
       <div className="modal-in">
         <header><h2>{title}</h2><button className="ib" aria-label="Close" onClick={() => ref.current!.close()}><X size={18} /></button></header>
         {children}
